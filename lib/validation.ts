@@ -48,6 +48,14 @@ export const loginSchema = z.object({
   password: z.string({ error: "Enter your password" }).min(1, "Enter your password").max(200),
 });
 
+export const enquiryStatusQuerySchema = z.enum(["NEW", "CONTACTED"]).optional();
+
+// The only change the admin can make today. Kept as an object so more
+// fields (notes, assignee) can be added later without breaking the API.
+export const enquiryUpdateSchema = z.object({
+  status: z.literal("CONTACTED", { error: 'status must be "CONTACTED"' }),
+});
+
 // Turns a ZodError into { field: "first message" } for the client.
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
