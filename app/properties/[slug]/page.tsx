@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmiCalculator } from "@/components/EmiCalculator";
@@ -6,6 +7,23 @@ import { findPropertyBySlug } from "@/lib/properties";
 import { formatPrice, statusLabel } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// SEO: a unique title, description and social preview for each property.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await findPropertyBySlug(slug);
+  if (!p) return { title: "Property not found" };
+
+  const title = `${p.title}, ${p.bhk} BHK in ${p.locality}, ${p.city}`;
+  const description = `${p.bhk} BHK, ${p.areaSqft} sq ft in ${p.locality}, ${p.city} for ${formatPrice(p.price)}. ${statusLabel(p.status)}. Enquire now.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/properties/${p.slug}` },
+    openGraph: { title, description, type: "website", url: `/properties/${p.slug}` },
+    twitter: { card: "summary", title, description },
+  };
+}
 
 // Server-rendered so the full listing (and later the SEO tags) is in the HTML.
 export default async function PropertyPage({ params }: Props) {

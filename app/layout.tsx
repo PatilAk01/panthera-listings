@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 
+// Base for absolute URLs in meta tags (canonical, Open Graph).
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "Panthera Listings", template: "%s | Panthera Listings" },
   description: "Browse flats and homes for sale, filter by city, BHK and budget, and send an enquiry.",
 };
