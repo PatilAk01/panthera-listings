@@ -26,16 +26,16 @@ export type ListingQuery = z.infer<typeof listingQuerySchema>;
 // Used by the enquiry form (instant feedback) AND by POST /api/enquiries
 // (the real check, because the browser can be bypassed).
 export const enquirySchema = z.object({
-  propertyId: z.coerce.number().int().positive(),
-  name: z.string().trim().min(2, "Please enter your name").max(80, "Name is too long"),
+  propertyId: z.coerce.number({ error: "Missing property" }).int().positive("Missing property"),
+  name: z.string({ error: "Please enter your name" }).trim().min(2, "Please enter your name").max(80, "Name is too long"),
   phone: z
-    .string()
+    .string({ error: "Enter a 10-digit Indian mobile number" })
     .trim()
     .transform((v) => v.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(/^(\+91)?[6-9]\d{9}$/, "Enter a 10-digit Indian mobile number")),
-  email: z.string().trim().toLowerCase().max(120, "Email is too long").pipe(z.email("Enter a valid email address")),
+  email: z.string({ error: "Enter a valid email address" }).trim().toLowerCase().max(120, "Email is too long").pipe(z.email("Enter a valid email address")),
   message: z
-    .string()
+    .string({ error: "Please write a short message" })
     .trim()
     .min(10, "Message should be at least 10 characters")
     .max(1000, "Message should be under 1000 characters"),

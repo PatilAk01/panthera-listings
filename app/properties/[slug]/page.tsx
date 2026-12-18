@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EnquiryForm } from "@/components/EnquiryForm";
 import { findPropertyBySlug } from "@/lib/properties";
 import { formatPrice, statusLabel } from "@/lib/format";
 
@@ -42,7 +43,9 @@ export default async function PropertyPage({ params }: Props) {
           </dl>
           <p className="rounded-lg border bg-white p-4 text-gray-700">{p.description}</p>
         </section>
-        <aside className="space-y-6" id="enquiry-column" />
+        <aside className="space-y-6">
+          <EnquiryForm propertyId={p.id} />
+        </aside>
       </div>
     </main>
   );
