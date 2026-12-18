@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyStatus {
+  READY
+  UNDER_CONSTRUCTION
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+}
+
+model Property {
+  id          Int            @id @default(autoincrement())
+  slug        String         @unique
+  title       String
+  city        String
+  locality    String
+  bhk         Int
+  price       Int // whole rupees
+  areaSqft    Int
+  status      PropertyStatus
+  description String
+  createdAt   DateTime       @default(now())
+  enquiries   Enquiry[]
+
+  @@index([city])
+  @@index([bhk])
+  @@index([price])
+}
+
+model Enquiry {
+  id          Int           @id @default(autoincrement())
+  propertyId  Int
+  property    Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String
+  email       String
+  message     String
+  status      EnquiryStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+  contactedAt DateTime?
+
+  @@index([status, createdAt])
+}
