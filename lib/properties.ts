@@ -17,3 +17,16 @@ export async function findProperties(q: ListingQuery) {
 
   return prisma.property.findMany({ where, orderBy });
 }
+
+export function findPropertyBySlug(slug: string) {
+  return prisma.property.findUnique({ where: { slug } });
+}
+
+export async function listCities() {
+  const rows = await prisma.property.findMany({
+    distinct: ["city"],
+    select: { city: true },
+    orderBy: { city: "asc" },
+  });
+  return rows.map((r) => r.city);
+}
