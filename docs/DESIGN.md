@@ -1,16 +1,6 @@
 # Panthera Listings: requirements, HLD and LLD
 
-Status: draft for review, 18 Dec 2026. Nothing is coded until this is approved.
-
-## 0. Hard truths first
-
-The app is the easy part. You are most likely to fail on the four must-pass gates and on the live walkthrough, not on features.
-
-- **The 48 hours started when their email arrived, not now.** If you are past hour 24, drop extra credit before you drop README or deploy.
-- **One bulk commit is an automatic fail.** The repo is built in about 15 to 20 small commits, in order.
-- **The walkthrough is the real test.** You must explain every file and make a live change on camera. Read each commit as it lands. Code is kept short and boring on purpose.
-- **Deploy early.** A skeleton goes live after the first few commits, not at hour 47.
-- **Be honest about AI use** in the README and the email. The walkthrough will expose any gap anyway.
+Written before coding started, 18 Dec 2026, and kept in sync with the build.
 
 ## 1. Requirements breakdown
 
@@ -62,10 +52,10 @@ The app is the easy part. You are most likely to fail on the four must-pass gate
 | DB | PostgreSQL (Neon free tier) | SQLite files do not persist on Vercel serverless, so enquiries would vanish. (Confidence: high.) |
 | ORM | Prisma | Readable schema, migrations and seed built in. |
 | Validation | Zod | One schema for form and API. |
-| Auth | One admin; bcrypt hash in env var; JWT in httpOnly cookie via `jose` | ~60 lines you can explain. NextAuth is overkill for one user. |
+| Auth | One admin; scrypt hash in env var; JWT in httpOnly cookie via `jose` | About 60 lines, easy to audit. NextAuth is overkill for one user. |
 | Hosting | Vercel Hobby | Zero config for Next.js; deploy on push. |
 
-Prepared answer for "why not Express?": the brief allows Next.js; route handlers *are* the REST API, and one deploy means fewer moving parts.
+Why not Express: the brief allows Next.js; route handlers *are* the REST API, and one deploy means fewer moving parts.
 
 ## 3. User flow
 
@@ -116,7 +106,7 @@ flowchart LR
 - **The detail page** is a server component using the same `lib/properties.ts` function the API uses, so meta tags ship in HTML.
 - **Middleware** checks the admin cookie before any `/admin` page or `/api/admin` route runs.
 
-> Decision to confirm: requirement 4 says "an API between the frontend and the database", read literally. So the **listings page fetches `/api/properties` from the browser** whenever a filter changes; a reviewer can watch it in the Network tab. The **detail page renders on the server** from `lib/properties.ts` so SEO meta tags are in the HTML (extra credit). That is the one place the UI reads the DB without going over HTTP; the README says why. The alternative (everything server-rendered) is faster but risks a reviewer marking down item 4.
+> Design decision: requirement 4 says "an API between the frontend and the database", read literally. So the **listings page fetches `/api/properties` from the browser** whenever a filter changes; a reviewer can watch it in the Network tab. The **detail page renders on the server** from `lib/properties.ts` so SEO meta tags are in the HTML (extra credit). That is the one place the UI reads the DB without going over HTTP; the README says why. The alternative (everything server-rendered) is faster but risks a reviewer marking down item 4.
 
 ## 5. LLD
 
@@ -225,7 +215,7 @@ sequenceDiagram
     participant API as /api/admin/login
     participant MW as middleware
     B->>API: POST {username, password}
-    API->>API: compare username to ADMIN_USERNAME, bcrypt.compare(password, ADMIN_PASSWORD_HASH)
+    API->>API: compare username to ADMIN_USERNAME, verifyPassword(password, ADMIN_PASSWORD_HASH) using scrypt
     API-->>B: 200 + Set-Cookie admin_session=JWT (httpOnly, Secure, SameSite=Lax, 8h)
     B->>MW: GET /admin (cookie sent)
     MW->>MW: jose.jwtVerify(cookie, AUTH_SECRET)
@@ -233,7 +223,7 @@ sequenceDiagram
 ```
 
 - Env vars: `DATABASE_URL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `AUTH_SECRET`.
-- Password never stored in plain text; a `npm run hash-password` script prints the hash.
+- Password never stored in plain text; `npm run hash-password -- "<password>"` prints the scrypt hash (hex, so no `$` characters to break `.env` parsing).
 - Not built (named in "what's next"): rate limiting on login, CSRF tokens beyond SameSite, multiple admins.
 
 ### 5.5 Folder structure
@@ -253,9 +243,15 @@ app/
   api/admin/enquiries/route.ts
   api/admin/enquiries/[id]/route.ts
 components/
-  Filters.tsx  PropertyCard.tsx  EnquiryForm.tsx  EmiCalculator.tsx  EnquiryTable.tsx
+  Filters.tsx  Listings.tsx  PropertyCard.tsx  EnquiryForm.tsx  EmiCalculator.tsx  EnquiryTable.tsx
 lib/
-  prisma.ts  properties.ts  validation.ts  auth.ts  format.ts
+  prisma.ts      one shared Prisma client
+  properties.ts  listing queries (used by API + detail page)
+  enquiries.ts   create / list / mark contacted
+  validation.ts  all Zod schemas
+  auth.ts        sign + verify session JWT (jose)
+  password.ts    scrypt hash + verify
+  emi.ts  format.ts  types.ts
 middleware.ts
 prisma/schema.prisma  prisma/seed.ts
 scripts/hash-password.ts
@@ -275,7 +271,7 @@ scripts/hash-password.ts
 6. `feat(api): property by slug and cities endpoints`
 7. `feat(ui): listings page with property cards`
 8. `feat(ui): filter and sort controls synced to URL`
-9. **deploy skeleton to Vercel** (needs your accounts)
+9. Deploy to Vercel
 10. `feat(ui): property detail page`
 11. `feat(validation): shared enquiry schema`
 12. `feat(api): POST /api/enquiries`
@@ -288,11 +284,3 @@ scripts/hash-password.ts
 19. `feat(seo): per-property metadata`
 20. `feat(ui): mobile polish, empty and error states`
 21. `docs: README with run steps, next steps, AI note`
-
-## 7. What I need from you
-
-1. How many hours are left on your 48?
-2. OK on the stack (Next.js + Prisma + Neon Postgres + Vercel)?
-3. OK on the listings page fetching the API from the browser, with the detail page server-rendered for SEO?
-4. Your GitHub username and the email you commit with, so commits are in your name.
-5. Where on your machine the project should live.
