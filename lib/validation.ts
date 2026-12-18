@@ -43,6 +43,11 @@ export const enquirySchema = z.object({
 
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
+export const loginSchema = z.object({
+  username: z.string({ error: "Enter your username" }).trim().min(1, "Enter your username").max(50),
+  password: z.string({ error: "Enter your password" }).min(1, "Enter your password").max(200),
+});
+
 // Turns a ZodError into { field: "first message" } for the client.
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
