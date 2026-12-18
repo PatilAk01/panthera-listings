@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -19,8 +17,8 @@ export default function LoginPage() {
     });
     setLoading(false);
     if (res.ok) {
-      router.replace("/admin");
-      router.refresh();
+      // Full page load so the new cookie is sent and no cached redirect is reused.
+      window.location.assign("/admin");
       return;
     }
     const data = await res.json().catch(() => ({}));

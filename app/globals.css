@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Tailwind v4 borders default to the text colour; use a soft grey instead. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-gray-200);
+  }
+}
+
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

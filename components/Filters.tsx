@@ -42,7 +42,9 @@ export function Filters() {
         <select className={selectClass} value={params.get("city") ?? ""} onChange={(e) => update("city", e.target.value)}>
           <option value="">All cities</option>
           {cities.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {c}
+            </option>
           ))}
         </select>
       </label>
