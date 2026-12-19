@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 // Base for absolute URLs in meta tags (canonical, Open Graph).
@@ -14,18 +14,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-gray-50 text-gray-900 antialiased">
-        <header className="border-b bg-white">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between p-4">
-            <Link href="/" className="text-lg font-bold text-emerald-700">
-              Panthera Listings
-            </Link>
-            <Link href="/admin" className="text-sm text-gray-600 hover:text-gray-900">
-              Admin
-            </Link>
-          </nav>
-        </header>
-        {children}
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <footer className="border-t bg-white py-6 text-center text-xs text-slate-500">
+          Panthera Listings · All listings and enquiries are sample data
+        </footer>
       </body>
     </html>
   );
