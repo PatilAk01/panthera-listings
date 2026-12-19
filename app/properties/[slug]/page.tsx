@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { EmiCalculator } from "@/components/EmiCalculator";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { findPropertyBySlug } from "@/lib/properties";
+import { Icon, type IconName } from "@/components/Icon";
 import { formatPrice, statusLabel } from "@/lib/format";
+import { cityGradient } from "@/lib/theme";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,40 +33,57 @@ export default async function PropertyPage({ params }: Props) {
   const p = await findPropertyBySlug(slug);
   if (!p) notFound();
 
-  const facts = [
-    ["Price", formatPrice(p.price)],
-    ["Configuration", `${p.bhk} BHK`],
-    ["Area", `${p.areaSqft.toLocaleString("en-IN")} sq ft`],
-    ["Price per sq ft", `₹${Math.round(p.price / p.areaSqft).toLocaleString("en-IN")}`],
-    ["Status", statusLabel(p.status)],
-    ["Location", `${p.locality}, ${p.city}`],
+  const ready = p.status === "READY";
+  const facts: [IconName, string, string][] = [
+    ["bed", "Configuration", `${p.bhk} BHK`],
+    ["area", "Area", `${p.areaSqft.toLocaleString("en-IN")} sq ft`],
+    ["rupee", "Price per sq ft", `₹${Math.round(p.price / p.areaSqft).toLocaleString("en-IN")}`],
+    ["clock", "Status", statusLabel(p.status)],
   ];
 
   return (
-    <main className="mx-auto max-w-5xl p-4">
-      <Link href="/" className="text-sm text-emerald-700 hover:underline">
-        ← Back to listings
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold">{p.title}</h1>
-      <p className="text-gray-600">
-        {p.locality}, {p.city}
-      </p>
+    <main>
+      <section className={`bg-gradient-to-br ${cityGradient(p.city)} text-white`}>
+        <div className="mx-auto max-w-6xl px-4 pt-6 pb-16">
+          <Link href="/" className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-sm backdrop-blur hover:bg-white/25">
+            <Icon name="arrowLeft" className="h-4 w-4" /> All homes
+          </Link>
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${ready ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                {statusLabel(p.status)}
+              </span>
+              <h1 className="mt-3 text-3xl font-bold tracking-tight">{p.title}</h1>
+              <p className="mt-1 flex items-center gap-1 text-white/90">
+                <Icon name="pin" /> {p.locality}, {p.city}
+              </p>
+            </div>
+            <p className="text-3xl font-bold">{formatPrice(p.price)}</p>
+          </div>
+        </div>
+      </section>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1fr_360px]">
+      <div className="mx-auto -mt-8 grid max-w-6xl gap-6 px-4 pb-12 md:grid-cols-[1fr_360px]">
         <section className="space-y-6">
-          <dl className="grid grid-cols-2 gap-3 rounded-lg border bg-white p-4 sm:grid-cols-3">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-gray-500">{label}</dt>
+          <dl className="animate-rise grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {facts.map(([icon, label, value]) => (
+              <div key={label} className="rounded-2xl border bg-white p-4 shadow-sm">
+                <Icon name={icon} className="h-5 w-5 text-indigo-600" />
+                <dt className="mt-2 text-xs text-slate-500">{label}</dt>
                 <dd className="font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
-          <p className="rounded-lg border bg-white p-4 text-gray-700">{p.description}</p>
+          <div className="rounded-2xl border bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold">About this home</h2>
+            <p className="mt-2 leading-relaxed text-slate-700">{p.description}</p>
+          </div>
           <EmiCalculator price={p.price} />
         </section>
-        <aside className="space-y-6">
-          <EnquiryForm propertyId={p.id} />
+        <aside>
+          <div className="md:sticky md:top-20">
+            <EnquiryForm propertyId={p.id} />
+          </div>
         </aside>
       </div>
     </main>
