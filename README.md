@@ -5,6 +5,7 @@ A small property listings app: browse homes, filter by city, BHK and price, open
 - **Live:** `<add your Vercel URL here>`
 - **Demo admin login:** given in the submission email (not committed here)
 - **Design doc:** [docs/DESIGN.md](docs/DESIGN.md) has the requirements checklist, user flow, architecture (HLD), DB schema, API and auth (LLD)
+- **User guide (PDF):** [docs/Panthera-Listings-Guide.pdf](docs/Panthera-Listings-Guide.pdf) explains how to use the app as a buyer and as an admin, every API, and the database tables. Source: `docs/guide/guide.html`
 
 All listings and enquiries are made-up data.
 
