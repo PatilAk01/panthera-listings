@@ -2,7 +2,7 @@
 
 A small property listings app: browse homes, filter by city, BHK and price, open a home to see its details and an EMI estimate, and send an enquiry. An admin logs in to see every enquiry and mark it as contacted.
 
-- **Live:** `<add your Vercel URL here>`
+- **Live:** https://panthera-listings-patil.netlify.app
 - **Demo admin login:** given in the submission email (not committed here)
 - **Design doc:** [docs/DESIGN.md](docs/DESIGN.md) has the requirements checklist, user flow, architecture (HLD), DB schema, API and auth (LLD)
 - **User guide (PDF):** [docs/Panthera-Listings-Guide.pdf](docs/Panthera-Listings-Guide.pdf) explains how to use the app as a buyer and as an admin, every API, and the database tables. Source: `docs/guide/guide.html`
@@ -23,7 +23,7 @@ All listings and enquiries are made-up data.
 
 ## Tech stack
 
-Next.js 15 (App Router) with TypeScript, Tailwind CSS, PostgreSQL with Prisma, Zod for validation, and `jose` for the signed session cookie. It is hosted on Vercel with a Neon Postgres database.
+Next.js 15 (App Router) with TypeScript, Tailwind CSS, PostgreSQL with Prisma, Zod for validation, and `jose` for the signed session cookie. It is hosted on Netlify with a Neon Postgres database.
 
 ## Run it locally
 
